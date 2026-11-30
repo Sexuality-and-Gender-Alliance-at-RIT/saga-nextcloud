@@ -58,7 +58,7 @@ services:
     networks:
       - network
     ports:
-      - "8089:80"
+      - "8091:80"
     volumes:
       - nextcloud_data:/var/www/html
     environment:
