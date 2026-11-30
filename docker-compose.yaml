@@ -97,13 +97,28 @@ services:
       - "8090:80"
     environment:
       - JWT_ENABLED=true
-      - JWT_SECRET=${JWT_SECRET}
+      - JWT_SECRET=${JWT_OFFICE_SECRET}
       - EXAMPLE_ENABLED=false
       - ADMINPANEL_ENABLED=true
     volumes:
       - eurooffice_data:/var/lib/euro-office/documentserver/App_Data
       - eurooffice_logs:/var/log/euro-office
       - eurooffice_runtime:/var/www/euro-office/Data
+  saga-nextcloud-whiteboard:
+    image: ghcr.io/nextcloud-releases/whiteboard:stable
+    container_name: saga-nextcloud-whiteboard
+    restart: unless-stopped
+    networks:
+      - network
+    environment:
+      - NEXTCLOUD_URL=https://cloud.rit-saga.gay
+      - JWT_SECRET_KEY=${JWT_WHITEBOARD_SECRET}
+      - STORAGE_STRATEGY=redis
+      - REDIS_URL=redis://saga-nextcloud-redis:6379
+    ports:
+      - "127.0.0.1:3002:3002"
+    depends_on:
+      - saga-nextcloud-redis
 
 volumes:
   db_data:
