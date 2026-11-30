@@ -53,7 +53,7 @@ services:
 
   saga-nextcloud-app:
     image: nextcloud:latest
-    container_name: nextcloud-app
+    container_name: saga-nextcloud-app
     restart: always
     networks:
       - network
