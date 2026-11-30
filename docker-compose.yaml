@@ -69,8 +69,8 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       REDIS_HOST: redis
     depends_on:
-      - db
-      - redis
+      - saga-nextcloud-db
+      - saga-nextcloud-redis
   saga-nextcloud-cron:
     image: nextcloud:latest
     container_name: saga-nextcloud-cron
