@@ -28,7 +28,7 @@ services:
         done
     restart: unless-stopped
 
-  saga-db:
+  saga-nextcloud-db:
     image: mariadb:10.11
     container_name: saga-nextcloud-db
     restart: always
@@ -79,8 +79,8 @@ services:
       - nextcloud_data:/var/www/html
     entrypoint: /cron.sh
     depends_on:
-      - db
-      - redis
+      - saga-nextcloud-db
+      - saga-nextcloud-redis
     networks:
       - network
 
