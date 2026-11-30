@@ -58,7 +58,7 @@ services:
     networks:
       - network
     ports:
-      - "8088:80"
+      - "8089:80"
     volumes:
       - nextcloud_data:/var/www/html
     environment:
@@ -91,7 +91,7 @@ services:
     networks:
       - network
     ports:
-      - "8087:80"
+      - "8090:80"
     environment:
       - JWT_ENABLED=true
       - JWT_SECRET=${JWT_SECRET}
