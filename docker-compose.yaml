@@ -1,0 +1,110 @@
+networks:
+  network:
+    driver: bridge
+
+services:
+  snc-git-sync:
+    image: alpine/git:latest
+    container_name: saga-nextcloud-git-sync
+    working_dir: /repo
+    entrypoint: ["/bin/sh", "-c"]
+    volumes:
+      - .:/repo
+      - /var/run/docker.sock:/var/run/docker.sock
+    command:
+      - |
+        apk add --no-cache docker-cli docker-cli-compose
+        git config --global --add safe.directory /repo
+        while true; do
+          BEFORE=$(git rev-parse HEAD)
+          if git pull --ff-only; then
+            AFTER=$(git rev-parse HEAD)
+            if [ "$$BEFORE" != "$$AFTER" ]; then
+              echo "New commit ($$AFTER). Rebuilding sagaweb..."
+              docker compose -p saga-website up -d --build --no-deps sagaweb
+            fi
+          fi
+          sleep 300
+        done
+    restart: unless-stopped
+
+  saga-db:
+    image: mariadb:10.11
+    container_name: saga-nextcloud-db
+    restart: always
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW --slow-query-log=1 --long-query-time=2 --innodb-log-file-size=256M
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      TZ: America/New_York
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+    networks:
+      - network
+
+  saga-nextcloud-redis:
+    image: redis:alpine
+    container_name: saga-nextcloud-redis
+    restart: always
+    networks:
+      - network
+
+  saga-nextcloud-app:
+    image: nextcloud:latest
+    container_name: nextcloud-app
+    restart: always
+    networks:
+      - network
+    ports:
+      - "8088:80"
+    volumes:
+      - nextcloud_data:/var/www/html
+    environment:
+      TZ: America/New_York
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_HOST: redis
+    depends_on:
+      - db
+      - redis
+  saga-nextcloud-cron:
+    image: nextcloud:latest
+    container_name: saga-nextcloud-cron
+    restart: always
+    volumes:
+      - nextcloud_data:/var/www/html
+    entrypoint: /cron.sh
+    depends_on:
+      - db
+      - redis
+    networks:
+      - network
+
+  saga-euro-office:
+    image: ghcr.io/euro-office/documentserver:latest
+    container_name: saga-euro-office-documentserver
+    restart: unless-stopped
+    networks:
+      - network
+    ports:
+      - "8087:80"
+    environment:
+      - JWT_ENABLED=true
+      - JWT_SECRET=${JWT_SECRET}
+      - EXAMPLE_ENABLED=false
+      - ADMINPANEL_ENABLED=true
+    volumes:
+      - eurooffice_data:/var/lib/euro-office/documentserver/App_Data
+      - eurooffice_logs:/var/log/euro-office
+      - eurooffice_runtime:/var/www/euro-office/Data
+
+volumes:
+  db_data:
+  nextcloud_data:
+  eurooffice_data:
+  eurooffice_logs:
+  eurooffice_runtime:
