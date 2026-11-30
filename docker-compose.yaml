@@ -63,11 +63,11 @@ services:
       - nextcloud_data:/var/www/html
     environment:
       TZ: America/New_York
-      MYSQL_HOST: db
+      MYSQL_HOST: saga-nextcloud-db
       MYSQL_DATABASE: nextcloud
       MYSQL_USER: nextcloud
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      REDIS_HOST: redis
+      REDIS_HOST: saga-nextcloud-redis
     depends_on:
       - saga-nextcloud-db
       - saga-nextcloud-redis
@@ -83,6 +83,7 @@ services:
       - saga-nextcloud-redis
     networks:
       - network
+    REDIS_HOST: saga-nextcloud-redis
 
   saga-euro-office:
     image: ghcr.io/euro-office/documentserver:latest
