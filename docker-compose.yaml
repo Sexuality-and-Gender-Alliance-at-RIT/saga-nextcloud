@@ -116,7 +116,7 @@ services:
       - STORAGE_STRATEGY=redis
       - REDIS_URL=redis://saga-nextcloud-redis:6379
     ports:
-      - "127.0.0.1:3002:3002"
+      - "127.0.0.1:3003:3003"
     depends_on:
       - saga-nextcloud-redis
 
