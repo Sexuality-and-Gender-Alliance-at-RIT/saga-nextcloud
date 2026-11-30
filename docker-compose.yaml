@@ -83,7 +83,9 @@ services:
       - saga-nextcloud-redis
     networks:
       - network
-    REDIS_HOST: saga-nextcloud-redis
+    environment:
+      TZ: America/New_York
+      REDIS_HOST: saga-nextcloud-redis
 
   saga-euro-office:
     image: ghcr.io/euro-office/documentserver:latest
